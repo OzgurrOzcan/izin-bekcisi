@@ -42,6 +42,25 @@ sahipsiz_bul() {
     dizinde_ara "$1" \( -nouser -o -nogroup \)
 }
 
+# Dosya kabuk uzantılıysa veya #! ile başlıyorsa betik sayılır
+betik_mi() {
+    local bas=""
+    [[ "$1" =~ \.(sh|bash)$ ]] && return 0
+    [ -r "$1" ] || return 1
+    IFS= read -r -n 2 bas 2>/dev/null < "$1"
+    [ "$bas" = "#!" ]
+}
+
+# Çalıştırma izni olan betikler. Derlenmiş programlar listelenmez.
+calistirilabilir_betik_bul() {
+    local izin sahip yol
+    dizinde_ara "$1" -type f -perm /111 | while IFS=$'\t' read -r izin sahip yol; do
+        if betik_mi "$yol"; then
+            printf '%s\t%s\t%s\n' "$izin" "$sahip" "$yol"
+        fi
+    done
+}
+
 # Bir taramayı dizin kontrolü, uyarı ve günlük kaydıyla birlikte çalıştırır.
 # Kullanım: tarama_calistir FONKSİYON DİZİN
 tarama_calistir() {

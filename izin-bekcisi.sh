@@ -2,6 +2,9 @@
 # İzin Bekçisi: Pardus için dosya izin denetçisi
 # Bu dosya yalnızca parametreleri okur ve ilgili işlevi çağırır.
 
+# Pipe zincirinde herhangi bir komut hata verirse zincir hatalı sayılsın
+set -o pipefail
+
 SURUM="0.1"
 KOK_DIZIN="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"
 
@@ -19,6 +22,7 @@ Kullanım: ./izin-bekcisi.sh SEÇENEK
 Seçenekler:
   --yazilabilir [DİZİN]   Herkesin yazabildiği dosya ve dizinleri listeler
   --sahipsiz [DİZİN]      Sahibi veya grubu silinmiş dosyaları listeler
+  --betik [DİZİN]         Çalıştırma izni olan betikleri listeler
   --ayarlar               Geçerli ayarları gösterir
   --surum                 Sürüm numarasını gösterir
   --yardim                Bu metni gösterir
@@ -47,6 +51,9 @@ case "$1" in
         ;;
     --sahipsiz)
         tarama_calistir sahipsiz_bul "${2:-${AYAR[HEDEF_DIZIN]}}"
+        ;;
+    --betik)
+        tarama_calistir calistirilabilir_betik_bul "${2:-${AYAR[HEDEF_DIZIN]}}"
         ;;
     --ayarlar)
         ayarlari_goster
