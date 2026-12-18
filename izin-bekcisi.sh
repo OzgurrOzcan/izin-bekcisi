@@ -12,6 +12,8 @@ KOK_DIZIN="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"
 source "$KOK_DIZIN/lib/ortak.sh" || exit 1
 # shellcheck source=lib/tarama.sh
 source "$KOK_DIZIN/lib/tarama.sh" || exit 1
+# shellcheck source=lib/duzeltme.sh
+source "$KOK_DIZIN/lib/duzeltme.sh" || exit 1
 
 yardim_goster() {
     cat <<YARDIM
@@ -24,6 +26,7 @@ Seçenekler:
   --yazilabilir [DİZİN]   Herkesin yazabildiği dosya ve dizinleri listeler
   --sahipsiz [DİZİN]      Sahibi veya grubu silinmiş dosyaları listeler
   --betik [DİZİN]         Çalıştırma izni olan betikleri listeler
+  --izin MOD DOSYA...     Dosyaların iznini değiştirir (örnek: --izin 644 a.txt)
   --ayarlar               Geçerli ayarları gösterir
   --surum                 Sürüm numarasını gösterir
   --yardim                Bu metni gösterir
@@ -58,6 +61,9 @@ case "$1" in
         ;;
     --betik)
         tarama_calistir calistirilabilir_betik_bul "${2:-${AYAR[HEDEF_DIZIN]}}"
+        ;;
+    --izin)
+        izin_degistir "${@:2}"
         ;;
     --ayarlar)
         ayarlari_goster
