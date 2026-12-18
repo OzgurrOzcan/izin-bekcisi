@@ -27,6 +27,8 @@ Seçenekler:
   --sahipsiz [DİZİN]      Sahibi veya grubu silinmiş dosyaları listeler
   --betik [DİZİN]         Çalıştırma izni olan betikleri listeler
   --izin MOD DOSYA...     Dosyaların iznini değiştirir (örnek: --izin 644 a.txt)
+  --sahip KULLANICI[:GRUP] DOSYA...
+                          Dosyaların sahibini değiştirir (sudo gerekir)
   --ayarlar               Geçerli ayarları gösterir
   --surum                 Sürüm numarasını gösterir
   --yardim                Bu metni gösterir
@@ -64,6 +66,9 @@ case "$1" in
         ;;
     --izin)
         izin_degistir "${@:2}"
+        ;;
+    --sahip)
+        sahip_degistir "${@:2}"
         ;;
     --ayarlar)
         ayarlari_goster

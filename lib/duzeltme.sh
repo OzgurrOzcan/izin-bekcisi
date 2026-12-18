@@ -50,3 +50,23 @@ izin_degistir() {
     [ $# -gt 0 ] || hata_bitir 2 "dosya verilmedi"
     dosyalara_uygula chmod "$izin" '%a' "$@"
 }
+
+# Kullanım: sahip_degistir KULLANICI[:GRUP] DOSYA...  (yalnız grup için :GRUP)
+sahip_degistir() {
+    local sahip="$1" kullanici grup
+    shift
+    if [ -z "$sahip" ] || [[ ! "$sahip" =~ ^([^:]*)(:([^:]+))?$ ]]; then
+        hata_bitir 2 "geçersiz sahip: '$sahip' (örnek: ayse:ogrenciler)"
+    fi
+    kullanici="${BASH_REMATCH[1]}"
+    grup="${BASH_REMATCH[3]}"
+
+    if [ -n "$kullanici" ] && ! getent passwd "$kullanici" > /dev/null; then
+        hata_bitir 2 "kullanıcı bulunamadı: $kullanici"
+    elif [ -n "$grup" ] && ! getent group "$grup" > /dev/null; then
+        hata_bitir 2 "grup bulunamadı: $grup"
+    fi
+    [ $# -gt 0 ] || hata_bitir 2 "dosya verilmedi"
+    [ "$EUID" -eq 0 ] || hata_bitir 1 "sahip değiştirmek için yönetici yetkisi gerekir (sudo ile çalıştırın)"
+    dosyalara_uygula chown "$sahip" '%U:%G' "$@"
+}
