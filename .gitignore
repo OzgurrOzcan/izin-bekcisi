@@ -1,0 +1,8 @@
+# Aracın çalışırken ürettiği dosyalar
+*.log
+raporlar/
+
+# macOS ve editör dosyaları
+.DS_Store
+*.swp
+.vscode/

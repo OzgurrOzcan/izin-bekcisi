@@ -1,0 +1,18 @@
+# İzin Bekçisi
+
+Pardus için dosya izin denetçisi. Bir dizin ağacındaki riskli dosya izinlerini
+bulur ve düzeltilmesine yardım eder.
+
+BLM0365 Linux Araçları ve Kabuk Programlama dersi, 2026-2027 güz dönemi projesi
+(konu 3.7).
+
+## Planlanan işlevler
+
+- [ ] Herkese yazılabilir dosya ve dizinleri bulma
+- [ ] Sahibi olmayan dosyaları bulma
+- [ ] Çalıştırma izni olan betikleri bulma
+- [ ] Seçilen dosyaların iznini ve sahibini değiştirme
+- [ ] Dizine izin şablonu uygulama
+- [ ] Riskli dosya raporu ve raporun cron ile zamanlanması
+- [ ] Terminal arayüzü (whiptail)
+- [ ] Grafik arayüz (YAD)
