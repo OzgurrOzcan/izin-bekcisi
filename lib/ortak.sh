@@ -5,6 +5,7 @@
 declare -A AYAR=(
     [HEDEF_DIZIN]="/home"
     [HARIC_DIZINLER]="/proc:/sys:/dev:/run"
+    [GUNLUK_DOSYASI]=""
 )
 
 # Ayar dosyasını satır satır okur. Dosya source edilmez; böylece içine
@@ -38,4 +39,27 @@ ayarlari_goster() {
     for anahtar in "${!AYAR[@]}"; do
         echo "$anahtar=${AYAR[$anahtar]}"
     done | sort
+}
+
+# Günlük dosyasını hazırlar. Yazılamıyorsa araç yine çalışır, kayıt tutulmaz.
+gunluk_hazirla() {
+    GUNLUK="${AYAR[GUNLUK_DOSYASI]:-$HOME/.izin-bekcisi/izin-bekcisi.log}"
+    if ! { mkdir -p "$(dirname "$GUNLUK")" && touch "$GUNLUK"; } 2>/dev/null; then
+        echo "Uyarı: günlük dosyası yazılamıyor: $GUNLUK" >&2
+        GUNLUK=/dev/null
+    fi
+}
+
+# Kullanım: gunluk_yaz BILGI|HATA "mesaj"
+gunluk_yaz() {
+    local mesaj="${2//$'\n'/ }"    # satır sonu içeren dosya adı kaydı bölmesin
+    printf '%s [%s] %s: %s\n' "$(date '+%F %T')" "$1" "$(id -un)" "$mesaj" >> "$GUNLUK"
+}
+
+# Hatayı ekrana ve günlüğe yazıp betiği bitirir.
+# Çıkış kodları: 1 işlem hatası, 2 hatalı girdi
+hata_bitir() {
+    echo "Hata: $2" >&2
+    gunluk_yaz HATA "$2"
+    exit "$1"
 }

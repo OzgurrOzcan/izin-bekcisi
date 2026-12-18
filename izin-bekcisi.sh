@@ -27,6 +27,7 @@ if [ $# -eq 0 ]; then
 fi
 
 ayarlari_oku "$KOK_DIZIN/ayarlar.conf"
+gunluk_hazirla
 
 case "$1" in
     --yardim|-y)
@@ -39,7 +40,6 @@ case "$1" in
         ayarlari_goster
         ;;
     *)
-        echo "Hata: bilinmeyen seçenek: $1 (yardım için --yardim)" >&2
-        exit 2
+        hata_bitir 2 "bilinmeyen seçenek: $1 (yardım için --yardim)"
         ;;
 esac
