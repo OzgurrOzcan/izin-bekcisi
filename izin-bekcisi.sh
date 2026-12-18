@@ -18,6 +18,7 @@ Kullanım: ./izin-bekcisi.sh SEÇENEK
 
 Seçenekler:
   --yazilabilir [DİZİN]   Herkesin yazabildiği dosya ve dizinleri listeler
+  --sahipsiz [DİZİN]      Sahibi veya grubu silinmiş dosyaları listeler
   --ayarlar               Geçerli ayarları gösterir
   --surum                 Sürüm numarasını gösterir
   --yardim                Bu metni gösterir
@@ -42,9 +43,10 @@ case "$1" in
         echo "$SURUM"
         ;;
     --yazilabilir)
-        dizin="$(dizin_dogrula "${2:-${AYAR[HEDEF_DIZIN]}}")" || exit $?
-        herkese_yazilabilir_bul "$dizin"
-        gunluk_yaz BILGI "herkese yazılabilir taraması yapıldı: $dizin"
+        tarama_calistir herkese_yazilabilir_bul "${2:-${AYAR[HEDEF_DIZIN]}}"
+        ;;
+    --sahipsiz)
+        tarama_calistir sahipsiz_bul "${2:-${AYAR[HEDEF_DIZIN]}}"
         ;;
     --ayarlar)
         ayarlari_goster

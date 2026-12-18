@@ -9,7 +9,7 @@ BLM0365 Linux Araçları ve Kabuk Programlama dersi, 2026-2027 güz dönemi proj
 ## Planlanan işlevler
 
 - [x] Herkese yazılabilir dosya ve dizinleri bulma
-- [ ] Sahibi olmayan dosyaları bulma
+- [x] Sahibi olmayan dosyaları bulma
 - [ ] Çalıştırma izni olan betikleri bulma
 - [ ] Seçilen dosyaların iznini ve sahibini değiştirme
 - [ ] Dizine izin şablonu uygulama

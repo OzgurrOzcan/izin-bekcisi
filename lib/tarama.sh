@@ -26,15 +26,31 @@ dizinde_ara() {
         atla+=(-path "$haric" -prune -o)
     done
 
-    # Okunamayan dizinlerin hataları günlüğe gider
-    if ! find "$dizin" "${atla[@]}" "$@" -printf '%m\t%u:%g\t%p\n' 2>> "$GUNLUK"; then
-        gunluk_yaz HATA "okunamayan dizinler yukarıda listelendi: $dizin"
-        echo "Uyarı: bazı dizinler okunamadı, ayrıntı: $GUNLUK" >&2
-    fi
+    # Okunamayan dizinlerin hataları günlüğe gider, find 0 dışında kod döndürür
+    find "$dizin" "${atla[@]}" "$@" -printf '%m\t%u:%g\t%p\n' 2>> "$GUNLUK"
 }
 
 # Herkesin yazabildiği dosyalar ve dizinler. /tmp gibi sticky bit taşıyan
 # dizinlerde başkasının dosyası silinemediği için bunlar listelenmez.
 herkese_yazilabilir_bul() {
     dizinde_ara "$1" \( -type f -o -type d ! -perm -1000 \) -perm -0002
+}
+
+# Sahibi veya grubu sistemde kayıtlı olmayan dosyalar. Genellikle silinmiş
+# bir kullanıcıdan kalır; aynı numarayı alan yeni kullanıcı bunlara sahip olur.
+sahipsiz_bul() {
+    dizinde_ara "$1" \( -nouser -o -nogroup \)
+}
+
+# Bir taramayı dizin kontrolü, uyarı ve günlük kaydıyla birlikte çalıştırır.
+# Kullanım: tarama_calistir FONKSİYON DİZİN
+tarama_calistir() {
+    local dizin
+    dizin="$(dizin_dogrula "$2")" || exit $?
+
+    if ! "$1" "$dizin"; then
+        gunluk_yaz HATA "okunamayan dizinler yukarıda listelendi: $dizin"
+        echo "Uyarı: bazı dizinler okunamadı, ayrıntı: $GUNLUK" >&2
+    fi
+    gunluk_yaz BILGI "$1 çalıştırıldı: $dizin"
 }
