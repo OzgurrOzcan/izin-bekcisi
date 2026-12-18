@@ -1,0 +1,40 @@
+#!/bin/bash
+# Riskli izinleri bulan fonksiyonlar. Hiçbiri dosyalarda değişiklik yapmaz.
+# Her bulgu bir satırdır: izin<TAB>sahip:grup<TAB>yol
+
+# Verilen dizini denetler ve tam yolunu yazar
+dizin_dogrula() {
+    if [ ! -d "$1" ]; then
+        hata_bitir 2 "dizin bulunamadı: $1"
+    elif [ ! -r "$1" ] || [ ! -x "$1" ]; then
+        hata_bitir 1 "dizini okuma yetkiniz yok: $1 (sudo ile deneyin)"
+    fi
+    readlink -f "$1"
+}
+
+# find komutunu hariç tutulan dizinleri atlayarak çalıştırır.
+# Kullanım: dizinde_ara DİZİN find-koşulları...
+dizinde_ara() {
+    local dizin="$1" haric
+    local -a liste atla=()
+    shift
+
+    IFS=: read -ra liste <<< "${AYAR[HARIC_DIZINLER]}"
+    for haric in "${liste[@]}"; do
+        # Kullanıcı bu dizini açıkça istediyse atlanmaz
+        [ -z "$haric" ] || [ "$haric" = "$dizin" ] && continue
+        atla+=(-path "$haric" -prune -o)
+    done
+
+    # Okunamayan dizinlerin hataları günlüğe gider
+    if ! find "$dizin" "${atla[@]}" "$@" -printf '%m\t%u:%g\t%p\n' 2>> "$GUNLUK"; then
+        gunluk_yaz HATA "okunamayan dizinler yukarıda listelendi: $dizin"
+        echo "Uyarı: bazı dizinler okunamadı, ayrıntı: $GUNLUK" >&2
+    fi
+}
+
+# Herkesin yazabildiği dosyalar ve dizinler. /tmp gibi sticky bit taşıyan
+# dizinlerde başkasının dosyası silinemediği için bunlar listelenmez.
+herkese_yazilabilir_bul() {
+    dizinde_ara "$1" \( -type f -o -type d ! -perm -1000 \) -perm -0002
+}

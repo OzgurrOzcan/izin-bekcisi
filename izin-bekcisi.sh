@@ -7,6 +7,8 @@ KOK_DIZIN="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"
 
 # shellcheck source=lib/ortak.sh
 source "$KOK_DIZIN/lib/ortak.sh" || exit 1
+# shellcheck source=lib/tarama.sh
+source "$KOK_DIZIN/lib/tarama.sh" || exit 1
 
 yardim_goster() {
     cat <<YARDIM
@@ -15,9 +17,12 @@ yardim_goster() {
 Kullanım: ./izin-bekcisi.sh SEÇENEK
 
 Seçenekler:
-  --yardim    Bu metni gösterir
-  --surum     Sürüm numarasını gösterir
-  --ayarlar   Geçerli ayarları gösterir
+  --yazilabilir [DİZİN]   Herkesin yazabildiği dosya ve dizinleri listeler
+  --ayarlar               Geçerli ayarları gösterir
+  --surum                 Sürüm numarasını gösterir
+  --yardim                Bu metni gösterir
+
+DİZİN verilmezse ayarlardaki HEDEF_DIZIN kullanılır.
 YARDIM
 }
 
@@ -35,6 +40,11 @@ case "$1" in
         ;;
     --surum)
         echo "$SURUM"
+        ;;
+    --yazilabilir)
+        dizin="$(dizin_dogrula "${2:-${AYAR[HEDEF_DIZIN]}}")" || exit $?
+        herkese_yazilabilir_bul "$dizin"
+        gunluk_yaz BILGI "herkese yazılabilir taraması yapıldı: $dizin"
         ;;
     --ayarlar)
         ayarlari_goster
