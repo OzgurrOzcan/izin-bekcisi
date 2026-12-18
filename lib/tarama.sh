@@ -61,6 +61,18 @@ calistirilabilir_betik_bul() {
     done
 }
 
+# --tara ile sırayla çalıştırılan taramalar
+TARAMALAR=(herkese_yazilabilir sahipsiz calistirilabilir_betik)
+
+# Bütün taramaları yapar, her satırın başına bulgunun türünü ekler
+tumunu_bul() {
+    local tur durum=0
+    for tur in "${TARAMALAR[@]}"; do
+        "${tur}_bul" "$1" | sed "s/^/$tur\t/" || durum=1
+    done
+    return "$durum"
+}
+
 # Bir taramayı dizin kontrolü, uyarı ve günlük kaydıyla birlikte çalıştırır.
 # Kullanım: tarama_calistir FONKSİYON DİZİN
 tarama_calistir() {
