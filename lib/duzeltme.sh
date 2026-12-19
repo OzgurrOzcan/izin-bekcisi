@@ -70,3 +70,67 @@ sahip_degistir() {
     [ "$EUID" -eq 0 ] || hata_bitir 1 "sahip değiştirmek için yönetici yetkisi gerekir (sudo ile çalıştırın)"
     dosyalara_uygula chown "$sahip" '%U:%G' "$@"
 }
+
+# Hazır izin şablonları: [ad]="dizin_izni dosya_izni"
+declare -A SABLONLAR=(
+    [standart]="755 644"
+    [grup]="750 640"
+    [ozel]="700 600"
+)
+
+# Şablon toplu değişiklik yaptığı için sistem dizinlerinde ve ev dizininin
+# tamamında çalışmaz. Örneğin ~/.ssh içindeki anahtarlar 644 olmamalıdır.
+sablona_uygun_dizin() {
+    local dizin
+    dizin="$(dizin_dogrula "$1")" || exit $?
+    if [[ "$dizin" =~ ^/(bin|boot|dev|etc|lib[^/]*|proc|run|sbin|sys|usr)(/|$) ]] ||
+       [[ "$dizin" =~ ^/(home(/[^/]+)?|opt|root|srv|tmp|var)?$ ]] ||
+       [ "$dizin" = "$(readlink -f "$HOME")" ]; then
+        hata_bitir 2 "şablon bu dizine uygulanamaz: $dizin (bir alt dizin seçin)"
+    fi
+    echo "$dizin"
+}
+
+# İzni şablondan farklı olanları NUL ile ayırarak yazar (TÜR: d veya f).
+# chmod dizinlerdeki setgid bitini koruduğu için 2755 de 755 sayılır.
+sablondan_farkli() {
+    local dizin="$1" tur="$2" izin="$3"
+    haricsiz_find "$dizin" -type "$tur" ! -perm "$izin" ! -perm "2$izin" -print0
+}
+
+# Şablon uygulanırsa kaç dizin ve dosyanın değişeceğini yazar
+sablon_onizle() {
+    local dizin dizin_izni dosya_izni dizin_sayisi dosya_sayisi ek=""
+    if [ -z "$1" ] || [ -z "${SABLONLAR[$1]}" ]; then
+        hata_bitir 2 "şablon bulunamadı: '$1' (seçenekler: ${!SABLONLAR[*]})"
+    fi
+    dizin="$(sablona_uygun_dizin "$2")" || exit $?
+    read -r dizin_izni dosya_izni <<< "${SABLONLAR[$1]}"
+
+    dizin_sayisi="$(sablondan_farkli "$dizin" d "$dizin_izni" | tr -cd '\0' | wc -c)" ||
+        ek=" (okunamayan dizinler var, sayı artabilir)"
+    dosya_sayisi="$(sablondan_farkli "$dizin" f "$dosya_izni" | tr -cd '\0' | wc -c)"
+    echo "$dizin: $dizin_sayisi dizin $dizin_izni, $dosya_sayisi dosya $dosya_izni yapılacak$ek"
+}
+
+# Kullanım: sablon_uygula ŞABLON DİZİN
+sablon_uygula() {
+    local dizin dizin_izni dosya_izni onceki="" durum=0
+    local -a liste
+    sablon_onizle "$1" "$2" > /dev/null || exit $?
+    dizin="$(readlink -f "$2")"
+    read -r dizin_izni dosya_izni <<< "${SABLONLAR[$1]}"
+
+    # Önce dizinler: kapalı bir dizin açılmadan içindekiler görünmez. Bu yüzden
+    # yeni dizin çıktığı sürece arama tekrarlanır.
+    while mapfile -d '' -t liste < <(sablondan_farkli "$dizin" d "$dizin_izni"); do
+        [ "${liste[*]}" = "$onceki" ] && break
+        onceki="${liste[*]}"
+        dosyalara_uygula chmod "$dizin_izni" '%a' "${liste[@]}" || durum=1
+    done
+    mapfile -d '' -t liste < <(sablondan_farkli "$dizin" f "$dosya_izni")
+    dosyalara_uygula chmod "$dosya_izni" '%a' "${liste[@]}" || durum=1
+
+    gunluk_yaz BILGI "$1 şablonu uygulandı: $dizin"
+    return "$durum"
+}

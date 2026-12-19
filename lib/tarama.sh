@@ -13,8 +13,8 @@ dizin_dogrula() {
 }
 
 # find komutunu hariç tutulan dizinleri atlayarak çalıştırır.
-# Kullanım: dizinde_ara DİZİN find-koşulları...
-dizinde_ara() {
+# Kullanım: haricsiz_find DİZİN find-koşulları...
+haricsiz_find() {
     local dizin="$1" haric
     local -a liste atla=()
     shift
@@ -27,7 +27,12 @@ dizinde_ara() {
     done
 
     # Okunamayan dizinlerin hataları günlüğe gider, find 0 dışında kod döndürür
-    find "$dizin" "${atla[@]}" "$@" -printf '%m\t%u:%g\t%p\n' 2>> "$GUNLUK"
+    find "$dizin" "${atla[@]}" "$@" 2>> "$GUNLUK"
+}
+
+# Koşula uyan dosyaları bulgu biçiminde yazar
+dizinde_ara() {
+    haricsiz_find "$@" -printf '%m\t%u:%g\t%p\n'
 }
 
 # Herkesin yazabildiği dosyalar ve dizinler. /tmp gibi sticky bit taşıyan

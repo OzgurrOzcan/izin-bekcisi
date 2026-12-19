@@ -29,6 +29,10 @@ Seçenekler:
   --izin MOD DOSYA...     Dosyaların iznini değiştirir (örnek: --izin 644 a.txt)
   --sahip KULLANICI[:GRUP] DOSYA...
                           Dosyaların sahibini değiştirir (sudo gerekir)
+  --sablon ŞABLON DİZİN [--evet]
+                          Dizindeki her şeye hazır izinleri uygular
+                          standart: 755/644, grup: 750/640, ozel: 700/600
+                          --evet verilirse onay sormaz
   --ayarlar               Geçerli ayarları gösterir
   --surum                 Sürüm numarasını gösterir
   --yardim                Bu metni gösterir
@@ -69,6 +73,14 @@ case "$1" in
         ;;
     --sahip)
         sahip_degistir "${@:2}"
+        ;;
+    --sablon)
+        sablon_onizle "$2" "$3" || exit $?
+        if [ "$4" != "--evet" ] && ! onay_al "Devam edilsin mi?"; then
+            echo "Vazgeçildi."
+            exit 0
+        fi
+        sablon_uygula "$2" "$3"
         ;;
     --ayarlar)
         ayarlari_goster

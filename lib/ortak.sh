@@ -56,6 +56,13 @@ gunluk_yaz() {
     printf '%s [%s] %s: %s\n' "$(date '+%F %T')" "$1" "$(id -un)" "$mesaj" >> "$GUNLUK"
 }
 
+# Komut satırında evet/hayır sorar, boş cevap hayır sayılır
+onay_al() {
+    local cevap
+    read -r -p "$1 [e/H] " cevap
+    [[ "$cevap" =~ ^([eE]|[eE]vet)$ ]]
+}
+
 # Hatayı ekrana ve günlüğe yazıp betiği bitirir.
 # Çıkış kodları: 1 işlem hatası, 2 hatalı girdi
 hata_bitir() {
