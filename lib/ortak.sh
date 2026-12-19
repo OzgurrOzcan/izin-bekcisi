@@ -21,7 +21,8 @@ ayarlari_oku() {
     if [ -r "$dosya" ]; then
         while IFS= read -r satir || [ -n "$satir" ]; do
             [[ "$satir" =~ ^[[:space:]]*(#|$) ]] && continue
-            if [[ "$satir" =~ ^([A-Z_]+)=(.*)$ ]] && [ -n "${AYAR[${BASH_REMATCH[1]}]+var}" ]; then
+            # [A-Z] Türkçe dil ayarında I harfini kapsamaz, [:upper:] kapsar
+            if [[ "$satir" =~ ^([[:upper:]_]+)=(.*)$ ]] && [ -n "${AYAR[${BASH_REMATCH[1]}]+var}" ]; then
                 AYAR[${BASH_REMATCH[1]}]="${BASH_REMATCH[2]}"
             else
                 echo "Uyarı: ayar satırı atlandı: $satir" >&2
