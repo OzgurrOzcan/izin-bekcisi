@@ -1,6 +1,9 @@
 #!/bin/bash
 # Bütün kiplerin kullandığı ortak fonksiyonlar
 
+# Günlük, rapor ve geri alma kaydının varsayılan yeri
+VERI_DIZINI="$HOME/.izin-bekcisi"
+
 # Ayar dosyasında kabul edilen anahtarlar ve varsayılan değerleri
 declare -A AYAR=(
     [HEDEF_DIZIN]="/home"
@@ -43,7 +46,7 @@ ayarlari_goster() {
 
 # Günlük dosyasını hazırlar. Yazılamıyorsa araç yine çalışır, kayıt tutulmaz.
 gunluk_hazirla() {
-    GUNLUK="${AYAR[GUNLUK_DOSYASI]:-$HOME/.izin-bekcisi/izin-bekcisi.log}"
+    GUNLUK="${AYAR[GUNLUK_DOSYASI]:-$VERI_DIZINI/izin-bekcisi.log}"
     if ! { mkdir -p "$(dirname "$GUNLUK")" && touch "$GUNLUK"; } 2>/dev/null; then
         echo "Uyarı: günlük dosyası yazılamıyor: $GUNLUK" >&2
         GUNLUK=/dev/null

@@ -33,6 +33,7 @@ Seçenekler:
                           Dizindeki her şeye hazır izinleri uygular
                           standart: 755/644, grup: 750/640, ozel: 700/600
                           --evet verilirse onay sormaz
+  --geri-al               Son izin, sahip veya şablon işlemini geri alır
   --ayarlar               Geçerli ayarları gösterir
   --surum                 Sürüm numarasını gösterir
   --yardim                Bu metni gösterir
@@ -81,6 +82,9 @@ case "$1" in
             exit 0
         fi
         sablon_uygula "$2" "$3"
+        ;;
+    --geri-al)
+        geri_al
         ;;
     --ayarlar)
         ayarlari_goster
