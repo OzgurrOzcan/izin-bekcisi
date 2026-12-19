@@ -15,5 +15,5 @@ BLM0365 Linux Araçları ve Kabuk Programlama dersi, 2026-2027 güz dönemi proj
 - [x] Dizine izin şablonu uygulama
 - [x] Riskli dosya raporu
 - [x] Raporun cron ile zamanlanması
-- [ ] Terminal arayüzü (whiptail)
+- [x] Terminal arayüzü (whiptail)
 - [ ] Grafik arayüz (Zenity)

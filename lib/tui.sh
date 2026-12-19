@@ -24,6 +24,12 @@ tui_mesaj() {
     whiptail --title "$baslik" --ok-button "Tamam" "${kaydirma[@]}" --msgbox "$metin" 20 76
 }
 
+# Hayır seçili açılır, yanlışlıkla Enter'a basmak değişiklik yapmaz
+tui_onay() {
+    whiptail --title "$TUI_BASLIK" --yes-button "Evet" --no-button "Hayır" \
+        --defaultno --yesno "$1" 12 76
+}
+
 # Verilen fonksiyonu çalıştırıp çıktısını gösterir. Fonksiyon alt kabukta
 # çalıştığı için hata_bitir arayüzü kapatmaz.
 tui_calistir() {
@@ -94,6 +100,44 @@ tui_tara() {
     esac
 }
 
+tui_sablon() {
+    local dizin sablon ad ozet
+    local -a secenekler=()
+    dizin="$(tui_dizin_sor "Şablon uygulanacak dizin:")" || return
+    for ad in "${!SABLONLAR[@]}"; do
+        secenekler+=("$ad" "dizinler ${SABLONLAR[$ad]% *}, dosyalar ${SABLONLAR[$ad]#* }")
+    done
+    sablon="$(tui_sor --menu "Uygulanacak şablon:" 14 76 4 "${secenekler[@]}")" || return
+
+    if ! ozet="$(sablon_onizle "$sablon" "$dizin" 2>&1)"; then
+        tui_mesaj "$ozet"
+    elif tui_onay "$ozet"$'\n\n'"Devam edilsin mi?"; then
+        tui_calistir sablon_uygula "$sablon" "$dizin"
+    fi
+}
+
+tui_zamanla() {
+    local islem dizin
+    islem="$(tui_sor --menu "Otomatik rapor (zaman: ${AYAR[RAPOR_ZAMANI]})" 14 76 3 \
+        ekle   "Raporu cron'a ekle" \
+        kaldir "Zamanlanmış raporu kaldır" \
+        durum  "Zamanlanmış raporu göster")" || return
+    case "$islem" in
+        ekle)
+            dizin="$(tui_dizin_sor "Düzenli raporlanacak dizin:")" || return
+            tui_calistir cron_ekle "$dizin"
+            ;;
+        kaldir) tui_calistir cron_kaldir ;;
+        durum)  tui_calistir cron_durum ;;
+    esac
+}
+
+tui_geri_al() {
+    if tui_onay "Son izin, sahip veya şablon işlemi geri alınsın mı?"; then
+        tui_calistir geri_al
+    fi
+}
+
 tui_rapor() {
     local dizin rapor
     dizin="$(tui_dizin_sor "Raporu hazırlanacak dizin:")" || return
@@ -120,14 +164,18 @@ tui_baslat() {
         secim="$(whiptail --title "$TUI_BASLIK" --ok-button "Seç" --cancel-button "Çıkış" \
             --menu "Yapılacak işlemi seçin:" 18 76 8 \
             tara    "Dizini tara ve seçilen dosyaları düzelt" \
+            sablon  "Dizine izin şablonu uygula" \
             rapor   "Rapor oluştur" \
+            zamanla "Raporu cron ile zamanla" \
             gerial  "Son değişikliği geri al" \
             gunluk  "Günlük kayıtlarını göster" \
             3>&1 1>&2 2>&3)" || break
         case "$secim" in
             tara)   tui_tara ;;
+            sablon) tui_sablon ;;
             rapor)  tui_rapor ;;
-            gerial) tui_calistir geri_al ;;
+            zamanla) tui_zamanla ;;
+            gerial) tui_geri_al ;;
             gunluk) tui_gunluk ;;
         esac
     done
