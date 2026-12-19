@@ -13,6 +13,7 @@ BLM0365 Linux Araçları ve Kabuk Programlama dersi, 2026-2027 güz dönemi proj
 - [x] Çalıştırma izni olan betikleri bulma
 - [x] Seçilen dosyaların iznini ve sahibini değiştirme
 - [x] Dizine izin şablonu uygulama
-- [ ] Riskli dosya raporu ve raporun cron ile zamanlanması
+- [x] Riskli dosya raporu
+- [ ] Raporun cron ile zamanlanması
 - [ ] Terminal arayüzü (whiptail)
 - [ ] Grafik arayüz (Zenity)

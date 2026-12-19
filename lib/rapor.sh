@@ -8,6 +8,29 @@ declare -A TUR_ADI=(
     [calistirilabilir_betik]="Çalıştırılabilir betik"
 )
 
+# Aynı dosyanın bulgularını birleştirir ve risk puanına göre sıralar.
+# Puan: herkese yazılabilir 3, sahipsiz 2, çalıştırılabilir betik 1. Herkesin
+# yazabildiği bir betik 4 puan alır, çünkü içine başkası komut ekleyebilir.
+risk_puanla() {
+    awk -F '\t' '
+        BEGIN {
+            puan["herkese_yazilabilir"] = 3
+            puan["sahipsiz"] = 2
+            puan["calistirilabilir_betik"] = 1
+        }
+        {
+            toplam[$4] += puan[$1]
+            bilgi[$4] = $2 "\t" $3
+            neden[$4] = neden[$4] (neden[$4] ? "," : "") $1
+        }
+        END {
+            for (yol in toplam) {
+                duzey = toplam[yol] >= 4 ? "YÜKSEK" : toplam[yol] >= 2 ? "ORTA" : "DÜŞÜK"
+                print toplam[yol], duzey, bilgi[yol], yol, neden[yol]
+            }
+        }' OFS='\t' | sort -t $'\t' -k1,1nr -k5
+}
+
 # Bulgu türüne göre kaç dosya bulunduğunu yazar. Girdi: tumunu_bul çıktısı
 ozet_yaz() {
     local tur
@@ -43,8 +66,12 @@ rapor_olustur() {
             echo "EN ÇOK BULGUSU OLAN SAHİPLER"
             [ -n "$bulgular" ] && cut -f3 <<< "$bulgular" | sort | uniq -c | sort -rn | head -n 5
             echo
-            echo "BULGULAR (tür, izin, sahip, yol)"
-            echo "${bulgular:-Riskli dosya bulunmadı.}"
+            echo "BULGULAR (puan, düzey, izin, sahip, yol, neden)"
+            if [ -n "$bulgular" ]; then
+                risk_puanla <<< "$bulgular"
+            else
+                echo "Riskli dosya bulunmadı."
+            fi
         } > "$dosya"
     ) 2>> "$GUNLUK"; then
         hata_bitir 1 "rapor yazılamadı: $dosya"
