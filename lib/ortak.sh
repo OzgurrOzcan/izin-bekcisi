@@ -10,6 +10,7 @@ declare -A AYAR=(
     [HARIC_DIZINLER]="/proc:/sys:/dev:/run"
     [GUNLUK_DOSYASI]=""
     [RAPOR_DIZINI]=""
+    [RAPOR_ZAMANI]="0 9 * * *"
 )
 
 # Ayar dosyasını satır satır okur. Dosya source edilmez; böylece içine
@@ -73,4 +74,12 @@ hata_bitir() {
     echo "Hata: $2" >&2
     gunluk_yaz HATA "$2"
     exit "$1"
+}
+
+# Komut kurulu değilse hangi paketin kurulacağını söyler.
+# Kullanım: gerekli_komut KOMUT PARDUS_PAKETİ FEDORA_PAKETİ
+gerekli_komut() {
+    if ! command -v "$1" > /dev/null; then
+        hata_bitir 1 "$1 bulunamadı. Pardus: sudo apt install $2, Fedora: sudo dnf install $3"
+    fi
 }

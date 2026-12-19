@@ -14,6 +14,8 @@ source "$KOK_DIZIN/lib/ortak.sh" || exit 1
 source "$KOK_DIZIN/lib/tarama.sh" || exit 1
 # shellcheck source=lib/rapor.sh
 source "$KOK_DIZIN/lib/rapor.sh" || exit 1
+# shellcheck source=lib/zamanlama.sh
+source "$KOK_DIZIN/lib/zamanlama.sh" || exit 1
 # shellcheck source=lib/duzeltme.sh
 source "$KOK_DIZIN/lib/duzeltme.sh" || exit 1
 
@@ -29,6 +31,9 @@ Seçenekler:
   --sahipsiz [DİZİN]      Sahibi veya grubu silinmiş dosyaları listeler
   --betik [DİZİN]         Çalıştırma izni olan betikleri listeler
   --rapor [DİZİN]         Bulguları rapor dosyasına yazar, dosyanın yolunu basar
+  --cron-ekle [DİZİN]     Raporu RAPOR_ZAMANI ayarındaki saatte cron'a ekler
+  --cron-kaldir           Zamanlanmış raporu kaldırır
+  --cron-durum            Zamanlanmış raporu gösterir
   --izin MOD DOSYA...     Dosyaların iznini değiştirir (örnek: --izin 644 a.txt)
   --sahip KULLANICI[:GRUP] DOSYA...
                           Dosyaların sahibini değiştirir (sudo gerekir)
@@ -74,6 +79,15 @@ case "$1" in
         ;;
     --rapor)
         rapor_olustur "${2:-${AYAR[HEDEF_DIZIN]}}"
+        ;;
+    --cron-ekle)
+        cron_ekle "${2:-${AYAR[HEDEF_DIZIN]}}"
+        ;;
+    --cron-kaldir)
+        cron_kaldir
+        ;;
+    --cron-durum)
+        cron_durum
         ;;
     --izin)
         izin_degistir "${@:2}"
