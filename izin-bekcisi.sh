@@ -18,6 +18,8 @@ source "$KOK_DIZIN/lib/rapor.sh" || exit 1
 source "$KOK_DIZIN/lib/zamanlama.sh" || exit 1
 # shellcheck source=lib/duzeltme.sh
 source "$KOK_DIZIN/lib/duzeltme.sh" || exit 1
+# shellcheck source=lib/tui.sh
+source "$KOK_DIZIN/lib/tui.sh" || exit 1
 
 yardim_goster() {
     cat <<YARDIM
@@ -26,6 +28,7 @@ yardim_goster() {
 Kullanım: ./izin-bekcisi.sh SEÇENEK
 
 Seçenekler:
+  --tui                   Terminal arayüzünü açar
   --tara [DİZİN]          Aşağıdaki üç taramayı birlikte yapar
   --yazilabilir [DİZİN]   Herkesin yazabildiği dosya ve dizinleri listeler
   --sahipsiz [DİZİN]      Sahibi veya grubu silinmiş dosyaları listeler
@@ -59,6 +62,9 @@ ayarlari_oku "$KOK_DIZIN/ayarlar.conf"
 gunluk_hazirla
 
 case "$1" in
+    --tui)
+        tui_baslat
+        ;;
     --tara)
         tarama_calistir tumunu_bul "${2:-${AYAR[HEDEF_DIZIN]}}"
         ;;
