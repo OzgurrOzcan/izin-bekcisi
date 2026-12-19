@@ -30,9 +30,10 @@ haricsiz_find() {
     find "$dizin" "${atla[@]}" "$@" 2>> "$GUNLUK"
 }
 
-# Koşula uyan dosyaları bulgu biçiminde yazar
+# Koşula uyan dosyaları bulgu biçiminde yazar. Dosya adındaki satır sonu ?
+# olarak gösterilir, yoksa tek dosya listede iki ayrı satır gibi görünürdü.
 dizinde_ara() {
-    haricsiz_find "$@" -printf '%m\t%u:%g\t%p\n'
+    haricsiz_find "$@" -printf '%m\t%u:%g\t%p\0' | tr '\n\0' '?\n'
 }
 
 # Herkesin yazabildiği dosyalar ve dizinler. /tmp gibi sticky bit taşıyan
