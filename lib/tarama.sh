@@ -21,6 +21,7 @@ haricsiz_find() {
 
     IFS=: read -ra liste <<< "${AYAR[HARIC_DIZINLER]}"
     for haric in "${liste[@]}"; do
+        haric="${haric%/}"    # find yolu sonda / olmadan karşılaştırır
         # Kullanıcı bu dizini açıkça istediyse atlanmaz
         [ -z "$haric" ] || [ "$haric" = "$dizin" ] && continue
         atla+=(-path "$haric" -prune -o)
