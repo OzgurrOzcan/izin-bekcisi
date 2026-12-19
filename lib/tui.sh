@@ -19,7 +19,7 @@ tui_mesaj() {
     metin="$(head -n "$LISTE_SINIRI" <<< "${1//$'\t'/  }")"
     if [ "$(fold -s -w 70 <<< "$metin" | wc -l)" -gt 14 ]; then
         kaydirma=(--scrolltext)
-        baslik="Ok tuşları: kaydır, Esc: kapat"
+        baslik="Ok tuşları: kaydır, Tab ve Enter: kapat"
     fi
     whiptail --title "$baslik" --ok-button "Tamam" "${kaydirma[@]}" --msgbox "$metin" 20 76
 }
