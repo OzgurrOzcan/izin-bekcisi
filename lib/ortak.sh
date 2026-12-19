@@ -9,6 +9,7 @@ declare -A AYAR=(
     [HEDEF_DIZIN]="/home"
     [HARIC_DIZINLER]="/proc:/sys:/dev:/run"
     [GUNLUK_DOSYASI]=""
+    [RAPOR_DIZINI]=""
 )
 
 # Ayar dosyasını satır satır okur. Dosya source edilmez; böylece içine
