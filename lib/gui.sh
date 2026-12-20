@@ -130,6 +130,44 @@ gui_rapor() {
     fi
 }
 
+gui_sablon() {
+    local dizin sablon ad ozet
+    local -a satirlar=()
+    dizin="$(gui_dizin_sor "Şablon uygulanacak dizin")" || return
+    for ad in "${!SABLONLAR[@]}"; do
+        satirlar+=("$ad" "${SABLONLAR[$ad]% *}" "${SABLONLAR[$ad]#* }")
+    done
+    sablon="$(gui_pencere --list --width 460 --height 360 \
+        --text "Uygulanacak şablonu seçin:" --ok-label "Devam" --cancel-label "Geri" \
+        --column "Şablon" --column "Dizinler" --column "Dosyalar" --print-column 1 \
+        "${satirlar[@]}")" || return
+    [ -n "$sablon" ] || return
+
+    if ! ozet="$(sablon_onizle "$sablon" "$dizin" 2>&1)"; then
+        gui_hata "$ozet"
+    elif gui_onay "$ozet"$'\n\n'"Devam edilsin mi?"; then
+        gui_calistir sablon_uygula "$sablon" "$dizin"
+    fi
+}
+
+gui_zamanla() {
+    local islem dizin
+    islem="$(gui_pencere --list --width 460 --height 360 \
+        --text "Otomatik rapor (zaman: ${AYAR[RAPOR_ZAMANI]})" --ok-label "Devam" --cancel-label "Geri" \
+        --column "Kod" --column "İşlem" --hide-column 1 --print-column 1 \
+        ekle   "Raporu cron'a ekle" \
+        kaldir "Zamanlanmış raporu kaldır" \
+        durum  "Zamanlanmış raporu göster")" || return
+    case "$islem" in
+        ekle)
+            dizin="$(gui_dizin_sor "Düzenli raporlanacak dizin")" || return
+            gui_calistir cron_ekle "$dizin"
+            ;;
+        kaldir) gui_calistir cron_kaldir ;;
+        durum)  gui_calistir cron_durum ;;
+    esac
+}
+
 gui_geri_al() {
     if gui_onay "Son izin, sahip veya şablon işlemi geri alınsın mı?"; then
         gui_calistir geri_al
@@ -153,12 +191,16 @@ gui_baslat() {
             --text "Yapılacak işlemi seçin:" --ok-label "Seç" --cancel-label "Çıkış" \
             --column "Kod" --column "İşlem" --hide-column 1 --print-column 1 \
             tara    "Dizini tara ve seçilen dosyaları düzelt" \
+            sablon  "Dizine izin şablonu uygula" \
             rapor   "Rapor oluştur" \
+            zamanla "Raporu cron ile zamanla" \
             gerial  "Son değişikliği geri al" \
             gunluk  "Günlük kayıtlarını göster")" || break
         case "$secim" in
             tara)   gui_tara ;;
+            sablon) gui_sablon ;;
             rapor)  gui_rapor ;;
+            zamanla) gui_zamanla ;;
             gerial) gui_geri_al ;;
             gunluk) gui_gunluk ;;
         esac

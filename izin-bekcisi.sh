@@ -5,7 +5,7 @@
 # Pipe zincirinde herhangi bir komut hata verirse zincir hatalı sayılsın
 set -o pipefail
 
-SURUM="0.1"
+SURUM="1.0"
 KOK_DIZIN="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"
 
 # shellcheck source=lib/ortak.sh
