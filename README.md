@@ -3,42 +3,68 @@
 İzin Bekçisi, Linux'ta bir dizini tarayıp riskli dosya izinlerini bulan ve
 bunları düzeltmeye yardım eden bir Bash aracıdır. Pardus düşünülerek yazıldı.
 
-Dosya izinleri zamanla dağılıyor. Bir şey çalışmayınca verilen `chmod 777`
-unutulup kalıyor, silinen bir kullanıcının dosyaları sahipsiz duruyor. Bunları
-tek tek `ls -l` ile aramak zor olduğu için araç taramayı kendisi yapıyor,
-bulduklarını risk sırasına koyuyor ve istenenleri düzeltiyor.
+BLM0365 Linux Araçları ve Kabuk Programlama dersinin 2026-2027 güz dönemi
+projesidir. Konusu 3.7 Dosya İzin Denetçisi.
 
-Üç şeyi arar:
+## Hangi sorunu çözüyor?
 
-- Herkesin yazabildiği dosya ve dizinler
-- Sahibi veya grubu sistemde artık olmayan dosyalar
-- Çalıştırma izni olan betikler
+Linux'ta her dosyanın kim tarafından okunabileceğini, değiştirilebileceğini ve
+çalıştırılabileceğini izinler belirler. Bu izinler zamanla dağılır. Bir program
+çalışmayınca denemek için `chmod 777` verilir ve öyle unutulur. Bilgisayardan
+bir kullanıcı silinir ama dosyaları geride kalır.
 
-Bulunan dosyaların izni ya da sahibi değiştirilebilir, bir dizine hazır izin
-şablonu uygulanabilir, rapor alınabilir ve bu rapor cron ile her gün
-kendiliğinden hazırlanabilir. Yapılan son değişiklik geri alınabilir.
+Bunlar dışarıdan bakınca fark edilmez, çünkü dosyalar normal şekilde açılmaya
+devam eder. Sorun başka bir kullanıcı o dosyayı değiştirdiğinde ortaya çıkar.
+Yüzlerce dosyanın iznine tek tek `ls -l` ile bakmak da pratik değildir.
 
-Bu proje BLM0365 Linux Araçları ve Kabuk Programlama dersinin 2026-2027 güz
-dönemi projesidir (konu 3.7, Dosya İzin Denetçisi).
+İzin Bekçisi bu kontrolü sizin yerinize yapar ve şunları arar.
+
+| Aranan | Neden riskli |
+|---|---|
+| Herkesin yazabildiği dosya ve dizinler | Bilgisayardaki her kullanıcı içeriğini değiştirebilir |
+| Sahibi veya grubu silinmiş dosyalar | Aynı numarayı alan yeni bir kullanıcı bu dosyaların sahibi olur |
+| Çalıştırma izni olan betikler | Başkası da yazabiliyorsa içine zararlı bir komut eklenebilir |
+
+## Nasıl çözüyor?
+
+1. Seçtiğiniz dizini alt dizinleriyle birlikte tarar. Bu sırada hiçbir dosyaya
+   dokunmaz.
+2. Bulduğu dosyalara risk puanı verir ve en risklisini en üste koyar. Böylece
+   nereden başlayacağınızı bilirsiniz.
+3. Seçtiğiniz dosyaların iznini veya sahibini değiştirir. İsterseniz bütün
+   dizine hazır bir izin şablonu uygular.
+4. Değişiklikten önceki değerleri saklar. Yanlış bir şey yaparsanız son işlemi
+   geri alabilirsiniz.
+5. Sonuçları rapor olarak kaydeder. Raporu cron'a eklerseniz kontrol her gün
+   kendiliğinden yapılır.
+
+Örneğin herkesin yazabildiği bir `yedek.sh` betiğiniz varsa araç onu listenin
+başında YÜKSEK riskle gösterir. Dosyayı işaretleyip yeni izni 755 olarak
+yazdığınızda betik çalışmaya devam eder ama içini artık diğer kullanıcılar
+değiştiremez.
+
+Bunları yapmak için `find`, `stat`, `chmod` ve `chown` komutlarının
+seçeneklerini bilmeniz gerekmez. Araç masaüstünde pencerelerle, terminalde
+menüyle veya doğrudan komutla kullanılabilir.
 
 ## Kurulum
 
 Önce gerekli paketleri kurun.
 
-Pardus:
+Pardus'ta kurmak için
 
 ```bash
 sudo apt install git whiptail zenity cron
 ```
 
-Fedora:
+Fedora'da kurmak için
 
 ```bash
 sudo dnf install git newt zenity cronie
 sudo systemctl enable --now crond
 ```
 
-Sonra depoyu indirip aracı çalıştırın:
+Sonra depoyu indirip aracı çalıştırın.
 
 ```bash
 git clone https://github.com/OzgurrOzcan/izin-bekcisi.git
@@ -81,22 +107,22 @@ Aşağıdaki görüntüler Fedora'da, deneme için hazırlanmış bir klasörle 
 ![Grafik arayüzün ana penceresi](ekran-goruntuleri/gui-ana.png)
 
 İlk seçenek bir dizin sorar ve orayı tarar. Bulunan dosyalar en riskliden
-başlayarak listelenir. Düzeltmek istediklerinizi işaretleyip "Devam" deyin:
+başlayarak listelenir. Düzeltmek istediklerinizi işaretleyip Devam düğmesine basın.
 
 ![Taramada bulunan dosyalar](ekran-goruntuleri/gui-liste.png)
 
 Ardından yeni izni veya yeni sahibi yazarsınız. İşlem bitince her dosyanın eski
-ve yeni değeri gösterilir:
+ve yeni değeri gösterilir.
 
 ![İzin değişikliğinin sonucu](ekran-goruntuleri/gui-sonuc.png)
 
 Şablon uygularken önce kaç dosyanın değişeceği yazılır, onay verilmeden hiçbir
-şeye dokunulmaz:
+şeye dokunulmaz.
 
 ![Şablon uygulamadan önceki onay](ekran-goruntuleri/gui-sablon.png)
 
 Rapor oluşturulunca içeriği pencerede açılır, bir kopyası da
-`~/.izin-bekcisi/raporlar` klasöründe kalır:
+`~/.izin-bekcisi/raporlar` klasöründe kalır.
 
 ![Rapor penceresi](ekran-goruntuleri/gui-rapor.png)
 
@@ -111,11 +137,11 @@ Masaüstü olmayan bir bilgisayarda veya SSH ile bağlanınca bu kip kullanılab
 ![Terminal arayüzünün ana menüsü](ekran-goruntuleri/tui-ana.png)
 
 Menüdeki işlemler grafik arayüzdekilerle aynıdır. Listede dosyalar boşluk
-tuşuyla işaretlenir, Tab ile düğmelere geçilir:
+tuşuyla işaretlenir, Tab ile düğmelere geçilir.
 
 ![Terminal arayüzünde dosya seçimi](ekran-goruntuleri/tui-liste.png)
 
-Rapor gibi uzun metinler ok tuşlarıyla kaydırılır, Tab ve Enter ile kapatılır:
+Rapor gibi uzun metinler ok tuşlarıyla kaydırılır, Tab ve Enter ile kapatılır.
 
 ![Terminal arayüzünde rapor](ekran-goruntuleri/tui-rapor.png)
 
@@ -123,7 +149,7 @@ Rapor gibi uzun metinler ok tuşlarıyla kaydırılır, Tab ve Enter ile kapatı
 
 ![Komut satırından tarama, izin değiştirme ve geri alma](ekran-goruntuleri/cli.png)
 
-En çok kullanılan komutlar:
+En çok kullanılan komutlar şunlardır.
 
 ```bash
 ./izin-bekcisi.sh --tara ~/Belgeler                    # üç taramayı birlikte yapar
@@ -147,8 +173,8 @@ koduyla çıkar.
 
 Herkese yazılabilir olmak 3, sahipsiz olmak 2, çalıştırılabilir betik olmak 1
 puandır. Aynı dosyanın puanları toplanır. Toplam 4 ve üstü YÜKSEK, 2 ve 3 ORTA,
-1 DÜŞÜK sayılır. Herkesin yazabildiği bir betik bu yüzden listenin başına çıkar:
-içine başkası komut ekleyebilir ve betiği çalıştıran kişi bunu fark etmez.
+1 DÜŞÜK sayılır. Herkesin yazabildiği bir betik bu yüzden listenin başına çıkar.
+İçine başkası komut ekleyebilir ve betiği çalıştıran kişi bunu fark etmez.
 
 ### İzin şablonları
 
@@ -174,7 +200,7 @@ tamamında çalışmaz.
 
 ## Ayarlar
 
-Ayarlar `ayarlar.conf` dosyasındadır:
+Ayarlar `ayarlar.conf` dosyasındadır.
 
 | Ayar | Varsayılan | Anlamı |
 |---|---|---|
@@ -184,8 +210,8 @@ Ayarlar `ayarlar.conf` dosyasındadır:
 | `RAPOR_DIZINI` | `~/.izin-bekcisi/raporlar` | Raporların yazılacağı yer |
 | `RAPOR_ZAMANI` | `0 9 * * *` | Cron zamanı, her gün 09.00 |
 
-Bir ayarı dosyayı değiştirmeden, tek seferlik vermek için başına `IB_` ekleyip
-ortam değişkeni olarak yazabilirsiniz:
+Bir ayarı dosyayı değiştirmeden tek seferlik vermek için başına `IB_` ekleyip
+ortam değişkeni olarak yazabilirsiniz.
 
 ```bash
 IB_HEDEF_DIZIN=/srv ./izin-bekcisi.sh --tara
@@ -212,10 +238,10 @@ vardır.
 
 | No | Özellik | Dosya ve satır | Açıklama |
 |---|---|---|---|
-| 1 | Üç çalışma kipi | [izin-bekcisi.sh:67-76](izin-bekcisi.sh#L67-L76)<br>[lib/gui.sh:181](lib/gui.sh#L181)<br>[lib/tui.sh:160](lib/tui.sh#L160) | Kip ilk parametreyle seçilir: `--gui`, `--tui` veya `--tara` gibi bir komut |
+| 1 | Üç çalışma kipi | [izin-bekcisi.sh:67-76](izin-bekcisi.sh#L67-L76)<br>[lib/gui.sh:181](lib/gui.sh#L181)<br>[lib/tui.sh:160](lib/tui.sh#L160) | Kip ilk parametreyle seçilir. `--gui` ve `--tui` arayüzleri açar, `--tara` gibi seçenekler penceresiz çalışır |
 | 2 | Cron ile zamanlama | [lib/zamanlama.sh:49](lib/zamanlama.sh#L49)<br>[lib/zamanlama.sh:65](lib/zamanlama.sh#L65) | `cron_ekle` ve `cron_kaldir` |
 | 3 | Günlük tutma | [lib/ortak.sh:60-63](lib/ortak.sh#L60-L63)<br>[lib/tarama.sh:31](lib/tarama.sh#L31) | İşlemler tarihle `>>` ile, `find` hataları `2>>` ile yazılır |
-| 4 | Fonksiyonlar | [lib/tarama.sh:42](lib/tarama.sh#L42)<br>[lib/rapor.sh:51](lib/rapor.sh#L51)<br>[lib/duzeltme.sh:67](lib/duzeltme.sh#L67) | Örnek: `herkese_yazilabilir_bul`, `rapor_olustur`, `izin_degistir` |
+| 4 | Fonksiyonlar | [lib/tarama.sh:42](lib/tarama.sh#L42)<br>[lib/rapor.sh:51](lib/rapor.sh#L51)<br>[lib/duzeltme.sh:67](lib/duzeltme.sh#L67) | `herkese_yazilabilir_bul`, `rapor_olustur` ve `izin_degistir` bunlardan üçü |
 | 5 | Koşul ve döngüler | [izin-bekcisi.sh:59](izin-bekcisi.sh#L59)<br>[izin-bekcisi.sh:67](izin-bekcisi.sh#L67)<br>[lib/ortak.sh:36](lib/ortak.sh#L36)<br>[lib/ortak.sh:22](lib/ortak.sh#L22) | Sırayla `if`, `case`, `for`, `while` |
 | 6 | Dizi | [lib/tarama.sh:72](lib/tarama.sh#L72)<br>[lib/duzeltme.sh:96](lib/duzeltme.sh#L96) | Tarama listesi ve şablonların ilişkisel dizisi |
 | 7 | Pipe zinciri | [lib/rapor.sh:74](lib/rapor.sh#L74) | `cut \| sort \| uniq -c \| sort -rn \| head` |
