@@ -190,3 +190,39 @@ ortam değişkeni olarak yazabilirsiniz:
 ```bash
 IB_HEDEF_DIZIN=/srv ./izin-bekcisi.sh --tara
 ```
+
+## Dosyalar
+
+| Dosya | İçeriği |
+|---|---|
+| `izin-bekcisi.sh` | Parametreleri okur, ilgili fonksiyonu çağırır |
+| `ayarlar.conf` | Ayarlar |
+| `lib/ortak.sh` | Ayar okuma, günlük ve hata mesajları |
+| `lib/tarama.sh` | Riskli dosyaları bulan taramalar |
+| `lib/rapor.sh` | Risk puanı ve rapor |
+| `lib/duzeltme.sh` | İzin ve sahip değiştirme, şablonlar, geri alma |
+| `lib/zamanlama.sh` | Cron işlemleri |
+| `lib/tui.sh` | whiptail ekranları |
+| `lib/gui.sh` | Zenity pencereleri |
+
+Üç kip de aynı fonksiyonları çağırır. Arayüz dosyalarında yalnızca pencereler
+vardır.
+
+## Zorunlu özellikler
+
+| No | Özellik | Dosya ve satır | Açıklama |
+|---|---|---|---|
+| 1 | Üç çalışma kipi | [izin-bekcisi.sh:67-76](izin-bekcisi.sh#L67-L76)<br>[lib/gui.sh:181](lib/gui.sh#L181)<br>[lib/tui.sh:160](lib/tui.sh#L160) | Kip ilk parametreyle seçilir: `--gui`, `--tui` veya `--tara` gibi bir komut |
+| 2 | Cron ile zamanlama | [lib/zamanlama.sh:49](lib/zamanlama.sh#L49)<br>[lib/zamanlama.sh:65](lib/zamanlama.sh#L65) | `cron_ekle` ve `cron_kaldir` |
+| 3 | Günlük tutma | [lib/ortak.sh:60-63](lib/ortak.sh#L60-L63)<br>[lib/tarama.sh:31](lib/tarama.sh#L31) | İşlemler tarihle `>>` ile, `find` hataları `2>>` ile yazılır |
+| 4 | Fonksiyonlar | [lib/tarama.sh:42](lib/tarama.sh#L42)<br>[lib/rapor.sh:51](lib/rapor.sh#L51)<br>[lib/duzeltme.sh:67](lib/duzeltme.sh#L67) | Örnek: `herkese_yazilabilir_bul`, `rapor_olustur`, `izin_degistir` |
+| 5 | Koşul ve döngüler | [izin-bekcisi.sh:59](izin-bekcisi.sh#L59)<br>[izin-bekcisi.sh:67](izin-bekcisi.sh#L67)<br>[lib/ortak.sh:36](lib/ortak.sh#L36)<br>[lib/ortak.sh:22](lib/ortak.sh#L22) | Sırayla `if`, `case`, `for`, `while` |
+| 6 | Dizi | [lib/tarama.sh:72](lib/tarama.sh#L72)<br>[lib/duzeltme.sh:96](lib/duzeltme.sh#L96) | Tarama listesi ve şablonların ilişkisel dizisi |
+| 7 | Pipe zinciri | [lib/rapor.sh:74](lib/rapor.sh#L74) | `cut \| sort \| uniq -c \| sort -rn \| head` |
+| 8 | Düzenli ifade | [lib/rapor.sh:45](lib/rapor.sh#L45)<br>[lib/zamanlama.sh:58](lib/zamanlama.sh#L58)<br>[lib/ortak.sh:25](lib/ortak.sh#L25) | `grep` ile satır başı ve sonu eşleme, ayar satırının çözülmesi |
+| 9 | Ayarlar | [lib/ortak.sh:18-41](lib/ortak.sh#L18-L41)<br>[ayarlar.conf](ayarlar.conf) | Ayar dosyası ve `IB_` ortam değişkenleri okunur |
+| 10 | Hata kontrolü | [lib/duzeltme.sh:51](lib/duzeltme.sh#L51)<br>[lib/ortak.sh:82-86](lib/ortak.sh#L82-L86)<br>[lib/duzeltme.sh:91](lib/duzeltme.sh#L91)<br>[lib/duzeltme.sh:70](lib/duzeltme.sh#L70) | Sırayla çıkış kodu, eksik program, yetkisiz kullanım, hatalı girdi |
+
+## Tanıtım videosu
+
+Video bağlantısı buraya eklenecek.
