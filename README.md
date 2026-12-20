@@ -256,7 +256,7 @@ vardır.
 
 ## Tanıtım videosu
 
-Bu videoda proje genel olarak anlatılıyor ve grafik arayüzün kullanımı
+Bu videoda proje ve kurulumu anlatılıyor, grafik arayüzün kullanımı
 gösteriliyor.
 
 https://youtu.be/DcWE4tBExok
