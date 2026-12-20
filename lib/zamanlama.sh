@@ -55,7 +55,7 @@ cron_ekle() {
     mevcut="$(crontab_oku)" || exit $?
 
     satir="$zaman $(cron_tirnakla "$KOK_DIZIN/izin-bekcisi.sh") --rapor $(cron_tirnakla "$dizin") > /dev/null 2>> $(cron_tirnakla "$GUNLUK") $CRON_ISARETI"
-    if ! { [ -n "$mevcut" ] && grep -v "$CRON_ISARETI\$" <<< "$mevcut"; echo "$satir"; } | crontab - 2>> "$GUNLUK"; then
+    if ! { [ -n "$mevcut" ] && grep -v "$CRON_ISARETI\$" <<< "$mevcut"; echo "$satir"; } | crontab - >> "$GUNLUK" 2>&1; then
         hata_bitir 1 "crontab güncellenemedi, ayrıntı: $GUNLUK"
     fi
     gunluk_yaz BILGI "cron görevi eklendi: $zaman $dizin"
@@ -70,7 +70,7 @@ cron_kaldir() {
         echo "Zamanlanmış rapor yok."
         return 0
     fi
-    grep -v "$CRON_ISARETI\$" <<< "$mevcut" | crontab - 2>> "$GUNLUK"
+    grep -v "$CRON_ISARETI\$" <<< "$mevcut" | crontab - >> "$GUNLUK" 2>&1
     if [ "${PIPESTATUS[1]}" -ne 0 ]; then
         hata_bitir 1 "crontab güncellenemedi, ayrıntı: $GUNLUK"
     fi
