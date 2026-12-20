@@ -94,8 +94,9 @@ whiptail, Zenity ve cron yalnızca kendi işlevleri için aranır. Örneğin Zen
 kurulu olmasa da tarama ve terminal arayüzü çalışır. Eksik bir program olursa
 araç hangi paketin kurulacağını söyler.
 
-Testler Debian 12, Debian 13 ve Fedora konteynerlerinde yapıldı. Pardus 23
-Debian 12'yi, Pardus 25 de Debian 13'ü temel alır.
+Araç Pardus 25.2 konteynerinde test edildi ve sorunsuz çalıştı. Grafik arayüz de
+aynı konteynerdeki XFCE masaüstünde denendi. Aynı testler Debian 12, Debian 13
+ve Fedora konteynerlerinde de geçti.
 
 ## Kullanım
 
