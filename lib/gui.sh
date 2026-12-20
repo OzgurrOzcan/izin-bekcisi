@@ -59,6 +59,64 @@ gui_dizin_sor() {
         --filename="${AYAR[HEDEF_DIZIN]%/}/" 2> /dev/null
 }
 
+# Riskli dosyaları işaret kutulu tabloda gösterir, seçilenlerin yolunu SECILEN
+# dizisine koyar. Tablo satırları zenity'ye standart girdiden verilir.
+gui_dosya_sec() {
+    local dizin="$1" bulgular ek="" duzey izin sahip yol numara numaralar
+    local -a yollar=() satirlar=()
+    SECILEN=()
+
+    gui_bekle_ac "Dizin taranıyor..."
+    bulgular="$(riskleri_bul "$dizin")" || ek=" Bazı dizinler okunamadı."
+    gui_bekle_kapat
+    if [ -z "$bulgular" ]; then
+        gui_bilgi "Riskli dosya bulunmadı: $dizin.$ek"
+        return 1
+    fi
+
+    while IFS=$'\t' read -r _ duzey izin sahip yol _; do
+        yollar+=("$yol")
+        satirlar+=(FALSE "${#yollar[@]}" "$duzey" "$izin" "$sahip" "$yol")
+    done <<< "$bulgular"
+
+    numaralar="$(printf '%s\n' "${satirlar[@]}" | gui_pencere --list --checklist \
+        --width 860 --height 520 --ok-label "Devam" --cancel-label "Geri" \
+        --text "${#yollar[@]} riskli dosya var.$ek Düzeltilecekleri işaretleyin." \
+        --column "Seç" --column "No" --column "Risk" --column "İzin" --column "Sahip" --column "Yol" \
+        --print-column 2 --separator " ")" || return 1
+    for numara in $numaralar; do
+        SECILEN+=("${yollar[numara - 1]}")
+    done
+    if [ "${#SECILEN[@]}" -eq 0 ]; then
+        gui_bilgi "Dosya işaretlenmedi."
+        return 1
+    fi
+}
+
+gui_tara() {
+    local dizin islem deger
+    dizin="$(gui_dizin_sor "Taranacak dizin")" || return
+    gui_dosya_sec "$dizin" || return
+
+    islem="$(gui_pencere --list --width 460 --height 260 \
+        --text "${#SECILEN[@]} dosya seçildi. Ne yapılsın?" --ok-label "Devam" --cancel-label "Geri" \
+        --column "Kod" --column "İşlem" --hide-column 1 --print-column 1 \
+        izin  "İznini değiştir" \
+        sahip "Sahibini değiştir (yönetici yetkisi gerekir)")" || return
+    case "$islem" in
+        izin)
+            deger="$(gui_pencere --entry --entry-text 644 --ok-label "Uygula" --cancel-label "Geri" \
+                --text "Yeni izin (dosya için örnek 644, dizin için 755):")" || return
+            gui_calistir izin_degistir "$deger" "${SECILEN[@]}"
+            ;;
+        sahip)
+            deger="$(gui_pencere --entry --ok-label "Uygula" --cancel-label "Geri" \
+                --text "Yeni sahip (örnek: ayse veya ayse:ogrenciler):")" || return
+            gui_calistir sahip_degistir "$deger" "${SECILEN[@]}"
+            ;;
+    esac
+}
+
 gui_rapor() {
     local dizin rapor durum=0
     dizin="$(gui_dizin_sor "Raporu hazırlanacak dizin")" || return
@@ -94,10 +152,12 @@ gui_baslat() {
         secim="$(gui_pencere --list --width 520 --height 400 \
             --text "Yapılacak işlemi seçin:" --ok-label "Seç" --cancel-label "Çıkış" \
             --column "Kod" --column "İşlem" --hide-column 1 --print-column 1 \
+            tara    "Dizini tara ve seçilen dosyaları düzelt" \
             rapor   "Rapor oluştur" \
             gerial  "Son değişikliği geri al" \
             gunluk  "Günlük kayıtlarını göster")" || break
         case "$secim" in
+            tara)   gui_tara ;;
             rapor)  gui_rapor ;;
             gerial) gui_geri_al ;;
             gunluk) gui_gunluk ;;
