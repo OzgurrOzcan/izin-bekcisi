@@ -53,7 +53,7 @@ tui_dosya_sec() {
     SECILEN=()
 
     dizin="$(dizin_dogrula "$1" 2>&1)" || { tui_mesaj "$dizin"; return 1; }
-    bulgular="$(tumunu_bul "$dizin")" || ek=" Bazı dizinler okunamadı."
+    bulgular="$(riskleri_bul "$dizin")" || ek=" Bazı dizinler okunamadı."
     if [ -z "$bulgular" ]; then
         tui_mesaj "Riskli dosya bulunmadı: $dizin.$ek"
         return 1
@@ -67,7 +67,7 @@ tui_dosya_sec() {
         [ "$yer" -lt 20 ] && yer=20
         [ "${#yol}" -gt "$yer" ] && yol="...${yol: 3 - yer}"
         secenekler+=("${#yollar[@]}" "$bilgi $yol" OFF)
-    done < <(risk_puanla <<< "$bulgular")
+    done <<< "$bulgular"
 
     metin="${#yollar[@]} riskli dosya var.$ek Düzeltilecekleri boşluk tuşuyla işaretleyin."
     if [ "${#yollar[@]}" -gt "$LISTE_SINIRI" ]; then

@@ -31,6 +31,13 @@ risk_puanla() {
         }' OFS='\t' | sort -t $'\t' -k1,1nr -k5
 }
 
+# Dizini tarar, riskli dosyaları en risklisi başta olacak şekilde yazar.
+# Arayüzlerin seçim listeleri bunu kullanır. Okunamayan dizin varsa 1 döner.
+riskleri_bul() {
+    gunluk_yaz BILGI "arayüzden tarama yapıldı: $1"
+    tumunu_bul "$1" | risk_puanla
+}
+
 # Bulgu türüne göre kaç dosya bulunduğunu yazar. Girdi: tumunu_bul çıktısı
 ozet_yaz() {
     local tur
