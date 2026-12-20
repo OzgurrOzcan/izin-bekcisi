@@ -255,4 +255,6 @@ vardır.
 
 ## Tanıtım videosu
 
-Video bağlantısı buraya eklenecek.
+Kurulum ve üç kipin kullanımı bu videoda anlatılıyor.
+
+https://youtu.be/DcWE4tBExok
