@@ -48,7 +48,7 @@ tui_dizin_sor() {
 # Bulguları risk puanına göre listeler, boşluk tuşuyla işaretlenenlerin
 # yolunu SECILEN dizisine koyar. Hiçbiri seçilmezse 1 döner.
 tui_dosya_sec() {
-    local dizin bulgular metin ek="" duzey izin sahip yol numara numaralar
+    local dizin bulgular metin bilgi yer ek="" duzey izin sahip yol numara numaralar
     local -a yollar=() secenekler=()
     SECILEN=()
 
@@ -61,7 +61,12 @@ tui_dosya_sec() {
 
     while IFS=$'\t' read -r _ duzey izin sahip yol _; do
         yollar+=("$yol")
-        secenekler+=("${#yollar[@]}" "$duzey $izin $sahip $yol" OFF)
+        # Uzun yol kutudan taşmasın diye baştan kısaltılır, dosya adı görünür kalır
+        bilgi="$duzey $izin $sahip"
+        yer=$((60 - ${#bilgi}))
+        [ "$yer" -lt 20 ] && yer=20
+        [ "${#yol}" -gt "$yer" ] && yol="...${yol: 3 - yer}"
+        secenekler+=("${#yollar[@]}" "$bilgi $yol" OFF)
     done < <(risk_puanla <<< "$bulgular")
 
     metin="${#yollar[@]} riskli dosya var.$ek Düzeltilecekleri boşluk tuşuyla işaretleyin."
