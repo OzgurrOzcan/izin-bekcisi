@@ -66,3 +66,127 @@ araç hangi paketin kurulacağını söyler.
 
 Testler Debian 12, Debian 13 ve Fedora konteynerlerinde yapıldı. Pardus 23
 Debian 12'yi, Pardus 25 de Debian 13'ü temel alır.
+
+## Kullanım
+
+Araç üç şekilde kullanılabilir. Hangisinin açılacağını ilk parametre belirler.
+Aşağıdaki görüntüler Fedora'da, deneme için hazırlanmış bir klasörle alındı.
+
+### Grafik arayüz
+
+```bash
+./izin-bekcisi.sh --gui
+```
+
+![Grafik arayüzün ana penceresi](ekran-goruntuleri/gui-ana.png)
+
+İlk seçenek bir dizin sorar ve orayı tarar. Bulunan dosyalar en riskliden
+başlayarak listelenir. Düzeltmek istediklerinizi işaretleyip "Devam" deyin:
+
+![Taramada bulunan dosyalar](ekran-goruntuleri/gui-liste.png)
+
+Ardından yeni izni veya yeni sahibi yazarsınız. İşlem bitince her dosyanın eski
+ve yeni değeri gösterilir:
+
+![İzin değişikliğinin sonucu](ekran-goruntuleri/gui-sonuc.png)
+
+Şablon uygularken önce kaç dosyanın değişeceği yazılır, onay verilmeden hiçbir
+şeye dokunulmaz:
+
+![Şablon uygulamadan önceki onay](ekran-goruntuleri/gui-sablon.png)
+
+Rapor oluşturulunca içeriği pencerede açılır, bir kopyası da
+`~/.izin-bekcisi/raporlar` klasöründe kalır:
+
+![Rapor penceresi](ekran-goruntuleri/gui-rapor.png)
+
+### Terminal arayüzü
+
+Masaüstü olmayan bir bilgisayarda veya SSH ile bağlanınca bu kip kullanılabilir.
+
+```bash
+./izin-bekcisi.sh --tui
+```
+
+![Terminal arayüzünün ana menüsü](ekran-goruntuleri/tui-ana.png)
+
+Menüdeki işlemler grafik arayüzdekilerle aynıdır. Listede dosyalar boşluk
+tuşuyla işaretlenir, Tab ile düğmelere geçilir:
+
+![Terminal arayüzünde dosya seçimi](ekran-goruntuleri/tui-liste.png)
+
+Rapor gibi uzun metinler ok tuşlarıyla kaydırılır, Tab ve Enter ile kapatılır:
+
+![Terminal arayüzünde rapor](ekran-goruntuleri/tui-rapor.png)
+
+### Komut satırı
+
+![Komut satırından tarama, izin değiştirme ve geri alma](ekran-goruntuleri/cli.png)
+
+En çok kullanılan komutlar:
+
+```bash
+./izin-bekcisi.sh --tara ~/Belgeler                    # üç taramayı birlikte yapar
+./izin-bekcisi.sh --yazilabilir ~/Belgeler             # yalnızca herkese yazılabilirler
+./izin-bekcisi.sh --izin 644 notlar.txt liste.txt      # izin değiştirir
+sudo ./izin-bekcisi.sh --sahip ayse:ayse eski.txt      # sahip değiştirir
+./izin-bekcisi.sh --sablon standart ~/Belgeler/proje   # şablon uygular, önce sorar
+./izin-bekcisi.sh --geri-al                            # son değişikliği geri alır
+./izin-bekcisi.sh --rapor ~/Belgeler                   # rapor yazar, dosya yolunu basar
+./izin-bekcisi.sh --cron-ekle ~/Belgeler               # raporu her güne zamanlar
+./izin-bekcisi.sh --cron-kaldir                        # zamanlamayı kaldırır
+```
+
+Seçeneklerin tamamı `--yardim` ile görülebilir. Dizin yazılmazsa ayarlardaki
+`HEDEF_DIZIN` taranır.
+
+Araç işlem başarılıysa 0, işlem sırasında hata olduysa 1, girdi hatalıysa 2
+koduyla çıkar.
+
+### Risk düzeyi nasıl belirleniyor?
+
+Herkese yazılabilir olmak 3, sahipsiz olmak 2, çalıştırılabilir betik olmak 1
+puandır. Aynı dosyanın puanları toplanır. Toplam 4 ve üstü YÜKSEK, 2 ve 3 ORTA,
+1 DÜŞÜK sayılır. Herkesin yazabildiği bir betik bu yüzden listenin başına çıkar:
+içine başkası komut ekleyebilir ve betiği çalıştıran kişi bunu fark etmez.
+
+### İzin şablonları
+
+| Şablon | Dizinler | Dosyalar |
+|---|---|---|
+| standart | 755 | 644 |
+| grup | 750 | 640 |
+| ozel | 700 | 600 |
+
+Şablon bütün dosyalara aynı izni verdiği için betiklerin çalıştırma izni de
+kalkar. Gerekirse sonradan `--izin 755` ile geri verilebilir. Yanlışlıkla sistemi
+bozmamak için şablon `/etc` ve `/usr` gibi sistem dizinlerinde ve ev dizininin
+tamamında çalışmaz.
+
+### Bilinmesi gerekenler
+
+- Yalnızca son işlem geri alınabilir.
+- Sahip değiştirmek yönetici yetkisi ister. `sudo` ile çalıştırınca günlük ve
+  geri alma kaydı root kullanıcısının ev dizininde tutulur, bu yüzden geri
+  alırken de `sudo` yazmak gerekir.
+- Tarama hiçbir dosyayı değiştirmez. Okuma izni olmayan dizinler atlanır ve
+  bunun için uyarı verilir.
+
+## Ayarlar
+
+Ayarlar `ayarlar.conf` dosyasındadır:
+
+| Ayar | Varsayılan | Anlamı |
+|---|---|---|
+| `HEDEF_DIZIN` | `/home` | Dizin verilmediğinde taranacak yer |
+| `HARIC_DIZINLER` | `/proc:/sys:/dev:/run` | Taramada atlanacak dizinler |
+| `GUNLUK_DOSYASI` | `~/.izin-bekcisi/izin-bekcisi.log` | Günlük dosyası |
+| `RAPOR_DIZINI` | `~/.izin-bekcisi/raporlar` | Raporların yazılacağı yer |
+| `RAPOR_ZAMANI` | `0 9 * * *` | Cron zamanı, her gün 09.00 |
+
+Bir ayarı dosyayı değiştirmeden, tek seferlik vermek için başına `IB_` ekleyip
+ortam değişkeni olarak yazabilirsiniz:
+
+```bash
+IB_HEDEF_DIZIN=/srv ./izin-bekcisi.sh --tara
+```
