@@ -6,6 +6,10 @@ bunları düzeltmeye yardım eden bir Bash aracıdır. Pardus düşünülerek ya
 BLM0365 Linux Araçları ve Kabuk Programlama dersinin 2026-2027 güz dönemi
 projesidir. Konusu 3.7 Dosya İzin Denetçisi.
 
+| Hazırlayan | Öğrenci numarası |
+|---|---|
+| Özgür Özcan | 23360859040 |
+
 ## Hangi sorunu çözüyor?
 
 Linux'ta her dosyanın kim tarafından okunabileceğini, değiştirilebileceğini ve
