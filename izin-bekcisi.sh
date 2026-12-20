@@ -20,6 +20,8 @@ source "$KOK_DIZIN/lib/zamanlama.sh" || exit 1
 source "$KOK_DIZIN/lib/duzeltme.sh" || exit 1
 # shellcheck source=lib/tui.sh
 source "$KOK_DIZIN/lib/tui.sh" || exit 1
+# shellcheck source=lib/gui.sh
+source "$KOK_DIZIN/lib/gui.sh" || exit 1
 
 yardim_goster() {
     cat <<YARDIM
@@ -28,6 +30,7 @@ yardim_goster() {
 Kullanım: ./izin-bekcisi.sh SEÇENEK
 
 Seçenekler:
+  --gui                   Grafik arayüzü açar
   --tui                   Terminal arayüzünü açar
   --tara [DİZİN]          Aşağıdaki üç taramayı birlikte yapar
   --yazilabilir [DİZİN]   Herkesin yazabildiği dosya ve dizinleri listeler
@@ -62,6 +65,9 @@ ayarlari_oku "$KOK_DIZIN/ayarlar.conf"
 gunluk_hazirla
 
 case "$1" in
+    --gui)
+        gui_baslat
+        ;;
     --tui)
         tui_baslat
         ;;
