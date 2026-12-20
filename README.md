@@ -256,6 +256,7 @@ vardır.
 
 ## Tanıtım videosu
 
-Kurulum ve üç kipin kullanımı bu videoda anlatılıyor.
+Bu videoda proje genel olarak anlatılıyor ve grafik arayüzün kullanımı
+gösteriliyor.
 
 https://youtu.be/DcWE4tBExok
